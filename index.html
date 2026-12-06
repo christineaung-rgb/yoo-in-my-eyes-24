@@ -69,7 +69,7 @@ footer{text-align:center;padding:1.5rem;color:var(--soft);font-size:.9rem}
     <p class="hand" style="font-size:1.5rem">2026 · 24th edition</p>
     <p>written with love by your people</p>
     <div class="hint">↓</div>
-    <p class="hand">scroll to turn the pages</p>
+    <p class="hand">tap the book to begin 🎧, then scroll to turn the pages</p>
   </div>
 </section>
 
@@ -185,10 +185,11 @@ document.querySelector('.cover .book').addEventListener('click',function(){
 var song=document.getElementById('song'),mus=document.getElementById('mus'),ok=true,primed=false;
 song.addEventListener('error',function(){ok=false;mus.classList.remove('on')});
 function lbl(){mus.textContent=song.paused?'🎵 Play “Ditto”':'⏸ Pause “Ditto”'}
-addEventListener('pointerdown',function(){if(primed)return;primed=true;try{var p=song.play();if(p)p.then(function(){song.pause();song.currentTime=0}).catch(function(){})}catch(e){}},{once:true});
+function prime(){if(primed||!ok)return;primed=true;song.muted=true;song.volume=0;var p=song.play();if(p)p.catch(function(){primed=false})}
+['pointerdown','touchend','click','keydown'].forEach(function(ev){addEventListener(ev,prime,{passive:true})});
 mus.addEventListener('click',function(){if(song.paused){song.play().catch(function(){})}else{song.pause()}});
 song.addEventListener('play',lbl);song.addEventListener('pause',lbl);
-new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&ok){o.disconnect();mus.classList.add('on');var p=song.play();if(p)p.catch(function(){lbl()})}},{threshold:.3}).observe(document.getElementById('korea'));
+new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&ok){o.disconnect();mus.classList.add('on');song.currentTime=0;song.muted=false;var p=song.play();if(p)p.catch(function(){lbl()});var v=0,f=setInterval(function(){v+=.05;try{song.volume=Math.min(v,1)}catch(e){}if(v>=1)clearInterval(f)},150)}},{threshold:.3}).observe(document.getElementById('korea'));
 </script>
 </body>
 </html>
